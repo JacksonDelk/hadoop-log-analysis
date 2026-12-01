@@ -1,0 +1,6 @@
+seconds_since_kill,live_datanodes,dead_datanodes,under_replicated_blocks,missing_blocks,live_nodemanagers
+1.753,3,0,2,0,3
+26.503,3,0,2,0,2
+52.128,3,0,2,0,2
+71.822,2,1,0,0,2
+99.279,2,1,0,0,2

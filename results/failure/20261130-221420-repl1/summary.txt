@@ -1,0 +1,20 @@
+Failure test: dataset=1g job=hosts replication=1 kill_at=30%
+Before failure: Average block replication: 1.0
+  (full block -> worker list in results/failure/20261130-221420-repl1/fsck_before.txt)
+Control run: 106.117s
+Killed worker2 at 36% progress, 71.159s into the job (AM was on worker1)
+Failure run: ok=0, 222.657s total
+Task counters from the failure run:
+  Failed map tasks=11
+  Killed map tasks=6
+  Killed reduce tasks=1
+  Launched map tasks=20
+  Data-local map tasks=7
+  Rack-local map tasks=3
+Job FAILED. With REPL=1 this is expected: the only copy of some blocks was on worker2.
+Error: org.apache.hadoop.hdfs.BlockMissingException: Could not obtain block: BP-2018818933-172.18.0.2-1796098482710:blk_1073741830_1006 file=/logs-r1/1g/logs_1g.log No live nodes contain current block Block locations: DatanodeInfoWithStorage[172.18.0.5:9866,DS-1ea5478d-503c-4158-98af-6cff26542860,DISK] Dead nodes:  DatanodeInfoWithStorage[172.18.0.5:9866,DS-1ea5478d-503c-4158-98af-6cff26542860,DISK]
+Error: org.apache.hadoop.hdfs.BlockMissingException: Could not obtain block: BP-2018818933-172.18.0.2-1796098482710:blk_1073741831_1007 file=/logs-r1/1g/logs_1g.log No live nodes contain current block Block locations: DatanodeInfoWithStorage[172.18.0.5:9866,DS-1ea5478d-503c-4158-98af-6cff26542860,DISK] Dead nodes:  DatanodeInfoWithStorage[172.18.0.5:9866,DS-1ea5478d-503c-4158-98af-6cff26542860,DISK]
+Error: org.apache.hadoop.hdfs.BlockMissingException: Could not obtain block: BP-2018818933-172.18.0.2-1796098482710:blk_1073741827_1003 file=/logs-r1/1g/logs_1g.log No live nodes contain current block Block locations: Dead nodes: 
+After failure: dead DataNodes=1, under-replicated blocks=0, missing blocks=4
+  Average block replication: 0.5555556
+Everything is in results/failure/20261130-221420-repl1/

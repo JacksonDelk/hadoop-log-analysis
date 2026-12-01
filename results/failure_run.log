@@ -1,0 +1,109 @@
+[22:07:33] Failure test: dataset=1g job=hosts replication=2 kill_at=30%
+ Volume hadoop-log-analysis_nn Creating 
+ Volume hadoop-log-analysis_dn3 Creating 
+ Volume hadoop-log-analysis_dn2 Creating 
+ Volume hadoop-log-analysis_dn1 Creating 
+ Network hadoop-log-analysis_hadoopnet Creating 
+ Volume hadoop-log-analysis_nn Created 
+ Volume hadoop-log-analysis_dn1 Created 
+ Volume hadoop-log-analysis_dn3 Created 
+ Network hadoop-log-analysis_hadoopnet Created 
+ Container master Creating 
+ Volume hadoop-log-analysis_dn2 Created 
+ Container master Created 
+ Container worker3 Creating 
+ Container worker1 Creating 
+ Container worker2 Creating 
+ Container worker1 Created 
+ Container worker2 Created 
+ Container worker3 Created 
+ Container master Starting 
+ Container master Started 
+ Container worker2 Starting 
+ Container worker3 Starting 
+ Container worker1 Starting 
+ Container worker2 Started 
+ Container worker3 Started 
+ Container worker1 Started 
+[22:07:55] Waiting for 3 DataNode(s) and 3 NodeManager(s)...
+[22:09:13] Cluster ready: 3 worker(s)
+[22:09:46] Loaded data/logs_1g.log into /logs-r2/1g (replication 2) in 24.610s
+[22:09:50] Before failure: Average block replication: 2.0
+[22:09:50]   (full block -> worker list in results/failure/20261130-220733-repl2/fsck_before.txt)
+[22:09:50] Control run, no failure...
+[22:11:02] Control run: 68.406s
+[22:11:02] Failure run, starting job in background...
+[22:11:19] Application: application_1796098111769_0002
+[22:11:48] Killed worker2 at 33% progress, 44.290s into the job (AM was on worker1)
+[22:13:21] Failure run: ok=1, 139.181s total
+[22:13:21] Task counters from the failure run:
+  Killed map tasks=6
+  Launched map tasks=12
+  Data-local map tasks=10
+MATCH  137979 keys, 9963357 total  (results/failure/20261130-220733-repl2/control_output.tsv == results/failure/20261130-220733-repl2/failure_output.tsv)
+MATCH  137979 keys, 9963357 total  (results/baseline/1g/hosts.tsv == results/failure/20261130-220733-repl2/failure_output.tsv)
+[22:13:25] Waiting for the NameNode to mark worker2 dead and re-replicate (up to 5 min)...
+[22:13:54] After failure: dead DataNodes=1, under-replicated blocks=0, missing blocks=0
+[22:13:59]   Average block replication: 2.0
+[22:13:59] Restarting worker2...
+[22:14:00] Waiting for 3 DataNode(s) and 3 NodeManager(s)...
+[22:14:20] Cluster ready: 3 worker(s)
+[22:14:20] Everything is in results/failure/20261130-220733-repl2/
+FAIL2 EXIT=0
+[22:14:20] Failure test: dataset=1g job=hosts replication=1 kill_at=30%
+ Network hadoop-log-analysis_hadoopnet Creating 
+ Volume hadoop-log-analysis_nn Creating 
+ Volume hadoop-log-analysis_dn2 Creating 
+ Volume hadoop-log-analysis_dn3 Creating 
+ Volume hadoop-log-analysis_dn1 Creating 
+ Volume hadoop-log-analysis_nn Created 
+ Volume hadoop-log-analysis_dn3 Created 
+ Volume hadoop-log-analysis_dn1 Created 
+ Network hadoop-log-analysis_hadoopnet Created 
+ Container master Creating 
+ Volume hadoop-log-analysis_dn2 Created 
+ Container master Created 
+ Container worker3 Creating 
+ Container worker1 Creating 
+ Container worker2 Creating 
+ Container worker1 Created 
+ Container worker2 Created 
+ Container worker3 Created 
+ Container master Starting 
+ Container master Started 
+ Container worker3 Starting 
+ Container worker1 Starting 
+ Container worker2 Starting 
+ Container worker3 Started 
+ Container worker1 Started 
+ Container worker2 Started 
+[22:14:41] Waiting for 3 DataNode(s) and 3 NodeManager(s)...
+[22:16:01] Cluster ready: 3 worker(s)
+[22:16:21] Loaded data/logs_1g.log into /logs-r1/1g (replication 1) in 13.622s
+[22:16:24] Before failure: Average block replication: 1.0
+[22:16:24]   (full block -> worker list in results/failure/20261130-221420-repl1/fsck_before.txt)
+[22:16:24] Control run, no failure...
+[22:18:17] Control run: 106.117s
+[22:18:17] Failure run, starting job in background...
+[22:18:55] Application: application_1796098524621_0002
+[22:19:30] Killed worker2 at 36% progress, 71.159s into the job (AM was on worker1)
+[22:22:00] Failure run: ok=0, 222.657s total
+[22:22:00] Task counters from the failure run:
+  Failed map tasks=11
+  Killed map tasks=6
+  Killed reduce tasks=1
+  Launched map tasks=20
+  Data-local map tasks=7
+  Rack-local map tasks=3
+[22:22:00] Job FAILED. With REPL=1 this is expected: the only copy of some blocks was on worker2.
+Error: org.apache.hadoop.hdfs.BlockMissingException: Could not obtain block: BP-2018818933-172.18.0.2-1796098482710:blk_1073741830_1006 file=/logs-r1/1g/logs_1g.log No live nodes contain current block Block locations: DatanodeInfoWithStorage[172.18.0.5:9866,DS-1ea5478d-503c-4158-98af-6cff26542860,DISK] Dead nodes:  DatanodeInfoWithStorage[172.18.0.5:9866,DS-1ea5478d-503c-4158-98af-6cff26542860,DISK]
+Error: org.apache.hadoop.hdfs.BlockMissingException: Could not obtain block: BP-2018818933-172.18.0.2-1796098482710:blk_1073741831_1007 file=/logs-r1/1g/logs_1g.log No live nodes contain current block Block locations: DatanodeInfoWithStorage[172.18.0.5:9866,DS-1ea5478d-503c-4158-98af-6cff26542860,DISK] Dead nodes:  DatanodeInfoWithStorage[172.18.0.5:9866,DS-1ea5478d-503c-4158-98af-6cff26542860,DISK]
+Error: org.apache.hadoop.hdfs.BlockMissingException: Could not obtain block: BP-2018818933-172.18.0.2-1796098482710:blk_1073741827_1003 file=/logs-r1/1g/logs_1g.log No live nodes contain current block Block locations: Dead nodes: 
+[22:22:00] Waiting for the NameNode to mark worker2 dead and re-replicate (up to 5 min)...
+[22:22:30] After failure: dead DataNodes=1, under-replicated blocks=0, missing blocks=4
+[22:22:35]   Average block replication: 0.5555556
+[22:22:35] Restarting worker2...
+[22:22:36] Waiting for 3 DataNode(s) and 3 NodeManager(s)...
+[22:23:00] Cluster ready: 3 worker(s)
+[22:23:00] Everything is in results/failure/20261130-221420-repl1/
+FAIL1 EXIT=0

@@ -1,0 +1,72 @@
+<?xml version="1.0"?>
+<configuration>
+  <property>
+    <name>yarn.resourcemanager.hostname</name>
+    <value>master</value>
+  </property>
+  <property>
+    <name>yarn.resourcemanager.bind-host</name>
+    <value>0.0.0.0</value>
+  </property>
+
+  <!-- Needed for the shuffle between map and reduce -->
+  <property>
+    <name>yarn.nodemanager.aux-services</name>
+    <value>mapreduce_shuffle</value>
+  </property>
+  <property>
+    <name>yarn.nodemanager.env-whitelist</name>
+    <value>JAVA_HOME,HADOOP_COMMON_HOME,HADOOP_HDFS_HOME,HADOOP_CONF_DIR,CLASSPATH_PREPEND_DISTCACHE,HADOOP_YARN_HOME,HADOOP_HOME,PATH,LANG,TZ,HADOOP_MAPRED_HOME</value>
+  </property>
+
+  <!-- What each worker tells YARN it has. These have to fit inside the docker
+       limits in .env (WORKER_CPUS=1, WORKER_MEM=2g):
+         ~512 MB for the DataNode + NodeManager JVMs
+         1536 MB for task containers
+       2 vcores with DominantResourceCalculator (capacity-scheduler.xml) means at most
+       2 task containers per worker at once, sharing the 1 real CPU docker gives it. -->
+  <property>
+    <name>yarn.nodemanager.resource.memory-mb</name>
+    <value>1536</value>
+  </property>
+  <property>
+    <name>yarn.nodemanager.resource.cpu-vcores</name>
+    <value>2</value>
+  </property>
+  <property>
+    <name>yarn.scheduler.minimum-allocation-mb</name>
+    <value>256</value>
+  </property>
+  <property>
+    <name>yarn.scheduler.maximum-allocation-mb</name>
+    <value>1536</value>
+  </property>
+  <property>
+    <name>yarn.scheduler.maximum-allocation-vcores</name>
+    <value>2</value>
+  </property>
+
+  <!-- Java reserves a lot of virtual memory, this check kills containers for no reason -->
+  <property>
+    <name>yarn.nodemanager.vmem-check-enabled</name>
+    <value>false</value>
+  </property>
+
+  <!-- Mark a NodeManager lost after 30 s instead of the default 10 minutes.
+       For the failure demo, this is when YARN gives up on tasks that were running
+       on the killed worker and reruns them somewhere else. -->
+  <property>
+    <name>yarn.nm.liveness-monitor.expiry-interval-ms</name>
+    <value>30000</value>
+  </property>
+
+  <!-- Keep task logs after the job ends so the JobHistory UI can show them -->
+  <property>
+    <name>yarn.log-aggregation-enable</name>
+    <value>true</value>
+  </property>
+  <property>
+    <name>yarn.log.server.url</name>
+    <value>http://master:19888/jobhistory/logs</value>
+  </property>
+</configuration>

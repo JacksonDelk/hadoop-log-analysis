@@ -1,0 +1,97 @@
+# 1 master + up to 3 workers on one Docker network inside the VM.
+#
+# Start with a specific number of workers, e.g. 2:
+#   docker compose up -d master worker1 worker2
+# (scripts/cluster.sh up 2 does the same thing and waits until it's ready)
+#
+# Each worker gets a fixed CPU/RAM limit so that adding a worker actually adds
+# compute. Without the limits every container would just share all of the VM's
+# cores and "3 workers" wouldn't mean much. Change them in .env.
+
+x-worker: &worker
+  image: hadoop-logs:latest
+  command: ["start-worker.sh"]
+  depends_on: [master]
+  cpus: ${WORKER_CPUS:-1}
+  mem_limit: ${WORKER_MEM:-2g}
+  environment:
+    HADOOP_HEAPSIZE_MAX: 256m
+  volumes:
+    - ./conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+    - ./conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+    - ./conf/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml:ro
+    - ./conf/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
+    - ./conf/capacity-scheduler.xml:/opt/hadoop/etc/hadoop/capacity-scheduler.xml:ro
+  networks: [hadoopnet]
+
+services:
+  master:
+    build: ./docker
+    image: hadoop-logs:latest
+    container_name: master
+    hostname: master
+    command: ["start-master.sh"]
+    cpus: ${MASTER_CPUS:-1}
+    mem_limit: ${MASTER_MEM:-2g}
+    environment:
+      HADOOP_HEAPSIZE_MAX: 384m
+    ports:
+      - "9870:9870"    # HDFS NameNode UI
+      - "8088:8088"    # YARN ResourceManager UI
+      - "19888:19888"  # MapReduce JobHistory UI
+    volumes:
+      - ./conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./conf/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml:ro
+      - ./conf/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
+      - ./conf/capacity-scheduler.xml:/opt/hadoop/etc/hadoop/capacity-scheduler.xml:ro
+      - ./jobs/target:/jobs:ro     # the MapReduce jar
+      - ./data:/data-local:ro      # log files to load into HDFS
+      - ./results:/results         # job output copied out of HDFS
+      - nn:/hadoop
+    networks: [hadoopnet]
+
+  worker1:
+    <<: *worker
+    container_name: worker1
+    hostname: worker1
+    volumes:
+      - ./conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./conf/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml:ro
+      - ./conf/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
+      - ./conf/capacity-scheduler.xml:/opt/hadoop/etc/hadoop/capacity-scheduler.xml:ro
+      - dn1:/hadoop
+
+  worker2:
+    <<: *worker
+    container_name: worker2
+    hostname: worker2
+    volumes:
+      - ./conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./conf/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml:ro
+      - ./conf/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
+      - ./conf/capacity-scheduler.xml:/opt/hadoop/etc/hadoop/capacity-scheduler.xml:ro
+      - dn2:/hadoop
+
+  worker3:
+    <<: *worker
+    container_name: worker3
+    hostname: worker3
+    volumes:
+      - ./conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./conf/yarn-site.xml:/opt/hadoop/etc/hadoop/yarn-site.xml:ro
+      - ./conf/mapred-site.xml:/opt/hadoop/etc/hadoop/mapred-site.xml:ro
+      - ./conf/capacity-scheduler.xml:/opt/hadoop/etc/hadoop/capacity-scheduler.xml:ro
+      - dn3:/hadoop
+
+networks:
+  hadoopnet:
+
+volumes:
+  nn:
+  dn1:
+  dn2:
+  dn3:

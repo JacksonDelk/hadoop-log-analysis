@@ -1,0 +1,62 @@
+<?xml version="1.0"?>
+<configuration>
+  <!-- Every block gets 2 copies on 2 different workers. This is what makes the
+       DataNode failure test work: kill one worker and every block it held still
+       has a copy somewhere else. Needs at least 2 live DataNodes.
+       The scaling benchmark overrides this to 1 at upload time (see
+       scripts/load_data.sh) so 1, 2 and 3 workers all store the same amount. -->
+  <property>
+    <name>dfs.replication</name>
+    <value>2</value>
+  </property>
+
+  <!-- 128 MB is the default, set here so it's obvious. 1 GB = 8 blocks = 8 map tasks. -->
+  <property>
+    <name>dfs.blocksize</name>
+    <value>134217728</value>
+  </property>
+
+  <property>
+    <name>dfs.namenode.name.dir</name>
+    <value>/hadoop/nn</value>
+  </property>
+  <property>
+    <name>dfs.datanode.data.dir</name>
+    <value>/hadoop/dn</value>
+  </property>
+
+  <!-- Faster dead node detection for the failure demo.
+       Dead after 2 * recheck + 10 * heartbeat = 2*15s + 10*3s = 60 s.
+       The default works out to about 10.5 minutes, which is way too long to stand
+       there waiting during a presentation. -->
+  <property>
+    <name>dfs.namenode.heartbeat.recheck-interval</name>
+    <value>15000</value>
+  </property>
+  <property>
+    <name>dfs.heartbeat.interval</name>
+    <value>3</value>
+  </property>
+
+  <!-- Listen on all interfaces so the UI is reachable through the published port -->
+  <property>
+    <name>dfs.namenode.rpc-bind-host</name>
+    <value>0.0.0.0</value>
+  </property>
+  <property>
+    <name>dfs.namenode.http-address</name>
+    <value>0.0.0.0:9870</value>
+  </property>
+
+  <!-- Containers get IPs from Docker, skip the reverse DNS check -->
+  <property>
+    <name>dfs.namenode.datanode.registration.ip-hostname-check</name>
+    <value>false</value>
+  </property>
+
+  <!-- Single-user class cluster, no need for HDFS permissions -->
+  <property>
+    <name>dfs.permissions.enabled</name>
+    <value>false</value>
+  </property>
+</configuration>

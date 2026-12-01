@@ -1,0 +1,9 @@
+jobs/target/
+data/*
+!data/.gitkeep
+docker/cache/*
+!docker/cache/.gitkeep
+results/hadoop/
+results/baseline/
+results/logs/
+__pycache__/

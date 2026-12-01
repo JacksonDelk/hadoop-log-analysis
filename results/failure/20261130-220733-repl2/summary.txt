@@ -1,0 +1,15 @@
+Failure test: dataset=1g job=hosts replication=2 kill_at=30%
+Before failure: Average block replication: 2.0
+  (full block -> worker list in results/failure/20261130-220733-repl2/fsck_before.txt)
+Control run: 68.406s
+Killed worker2 at 33% progress, 44.290s into the job (AM was on worker1)
+Failure run: ok=1, 139.181s total
+Task counters from the failure run:
+  Killed map tasks=6
+  Launched map tasks=12
+  Data-local map tasks=10
+MATCH  137979 keys, 9963357 total  (results/failure/20261130-220733-repl2/control_output.tsv == results/failure/20261130-220733-repl2/failure_output.tsv)
+MATCH  137979 keys, 9963357 total  (results/baseline/1g/hosts.tsv == results/failure/20261130-220733-repl2/failure_output.tsv)
+After failure: dead DataNodes=1, under-replicated blocks=0, missing blocks=0
+  Average block replication: 2.0
+Everything is in results/failure/20261130-220733-repl2/
